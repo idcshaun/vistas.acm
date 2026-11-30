@@ -1634,3 +1634,16 @@ body[data-page] .ph .num {
   background: #000;
   mix-blend-mode: normal;
 }
+/* Homepage hero logo particle dissolve — scoped only to the large hero mark */
+.hero .mark { isolation: isolate; }
+.hero .mark > img { transition: opacity .22s ease, filter .3s ease; }
+.hero .mark.is-dispersing > img { opacity: 0; }
+.hero .mark .hero-logo-particles {
+  position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%;
+  pointer-events: none; overflow: visible;
+}
+.hero .mark.is-dispersing { filter: drop-shadow(0 0 26px rgba(0,160,255,.32)); }
+@media (prefers-reduced-motion: reduce) {
+  .hero .mark .hero-logo-particles { display: none; }
+  .hero .mark > img { opacity: 1 !important; }
+}
