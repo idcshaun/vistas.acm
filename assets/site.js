@@ -31,69 +31,179 @@
 
 
   /* =========================================
-     FIRST-VISIT VIDEO INTRO
+     OPENING LOADER
+     ring + dot -> VISTAS logo -> letter-by-letter wordmark ->
+     logo flies into the navbar -> page + hero headline reveal.
      Plays once per browser tab session.
   ========================================= */
   function showIntroLoader() {
     const introKey = "vistas-acm-intro-seen";
-    if (reducedMotion || sessionStorage.getItem(introKey) === "1") return;
+    // The original brand opening belongs to the homepage only. Inner-page
+    // navigation is handled exclusively by the cinematic page transition.
+    if (document.body.dataset.page !== "home") return;
+    if (reducedMotion || window.__VISTAS_INTRO_STARTED__) return;
+    try {
+      if (sessionStorage.getItem(introKey) === "1") return;
+      sessionStorage.setItem(introKey, "1");
+    } catch (_) {
+      // The in-memory guard still prevents duplicate execution on this page.
+    }
+    window.__VISTAS_INTRO_STARTED__ = true;
 
-    sessionStorage.setItem(introKey, "1");
+    const g = window.gsap;
+    const root = document.documentElement;
 
     const loader = document.createElement("div");
     loader.id = "intro-loader";
     loader.setAttribute("role", "status");
     loader.setAttribute("aria-label", "Loading VISTAS ACM");
+    loader.innerHTML = `
+      <div class="il-bg"></div>
+      <div class="il-glow"></div>
+      <div class="il-stage" aria-hidden="true">
+        <div class="il-mark">
+          <svg class="il-ring" viewBox="0 0 120 120">
+            <circle class="il-ring-c" cx="60" cy="60" r="52"></circle>
+            <circle class="il-dot" cx="60" cy="60" r="22"></circle>
+          </svg>
+          <img class="il-logo" src="${LOGO}" alt="">
+        </div>
+        <div class="il-word"></div>
+        <div class="il-sub">Student Chapter</div>
+      </div>
+      <div class="il-hint" aria-hidden="true">Click to skip</div>`;
 
-    const video = document.createElement("video");
-    video.src = "assets/vistas-intro-loader.mp4";
-    video.autoplay = true;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "auto";
-    video.setAttribute("aria-hidden", "true");
-    video.disablePictureInPicture = true;
-    video.playbackRate = 1.8;
+    // split the wordmark into letters
+    const word = $(".il-word", loader);
+    "VISTAS ACM".split("").forEach(ch => {
+      const s = document.createElement("span");
+      s.textContent = ch;
+      word.append(s);
+    });
 
-    const brand = document.createElement("span");
-    brand.className = "intro-brand";
-    brand.textContent = "VISTAS ACM · STUDENT CHAPTER";
-
-    loader.append(video, brand);
     document.body.prepend(loader);
+    root.classList.add("il-lock");
+    root.classList.remove("il-pending");
 
     let finished = false;
-    const finish = () => {
+    let exiting = false;
+    let tl = null;
+    let onKey = () => {};
+
+    const cleanup = () => {
       if (finished) return;
       finished = true;
       loader.classList.add("is-leaving");
-      window.setTimeout(() => loader.remove(), 750);
+      root.classList.add("il-run");
+      root.classList.remove("il-lock");
+      const nav = $("#nv");
+      const brandImg = $(".brand img", nav || document);
+      if (nav) nav.style.opacity = "";
+      if (brandImg) brandImg.style.opacity = "";
+      window.removeEventListener("keydown", onKey);
+      loader.remove();
     };
 
-    video.addEventListener("ended", finish, { once: true });
-    video.addEventListener("error", () => window.setTimeout(finish, 900), { once: true });
-
-    // Keep the intro premium but brief; don't trap visitors on a long loader.
-    const safetyTimer = window.setTimeout(finish, 5900);
-
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        window.clearTimeout(safetyTimer);
-        window.setTimeout(finish, 1100);
-      });
+    // No GSAP available: brief hold, then leave.
+    if (!g) {
+      window.setTimeout(cleanup, 900);
+      return;
     }
 
-    // If the visitor backgrounds the tab during the intro, finish it promptly.
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        window.clearTimeout(safetyTimer);
-        finish();
+    const nav = $("#nv");
+    const brandImg = nav ? $(".brand img", nav) : null;
+    if (nav) g.set(nav, { opacity: 0 });
+    if (brandImg) g.set(brandImg, { opacity: 0 });
+
+    const ring = $(".il-ring-c", loader);
+    const dot = $(".il-dot", loader);
+    const ringSvg = $(".il-ring", loader);
+    const logo = $(".il-logo", loader);
+    const letters = $$(".il-word span", loader);
+    const sub = $(".il-sub", loader);
+    const glow = $(".il-glow", loader);
+    const bg = $(".il-bg", loader);
+    const stage = $(".il-stage", loader);
+    const hint = $(".il-hint", loader);
+
+    const circ = 2 * Math.PI * 52;
+    g.set(ring, { strokeDasharray: circ, strokeDashoffset: circ, rotation: -90, transformOrigin: "50% 50%" });
+    g.set(dot, { scale: 0, transformOrigin: "50% 50%" });
+    g.set(logo, { scale: 0.6, transformOrigin: "50% 50%" });
+    g.set(letters, { y: 16, color: "#3a4a64" });
+
+    // Flying the logo into the navbar brand mark
+    const flyToNav = () => {
+      const from = logo.getBoundingClientRect();
+      const target = brandImg ? brandImg.getBoundingClientRect() : null;
+      const out = g.timeline({ onComplete: cleanup });
+
+      out.add(() => {
+        loader.classList.add("is-leaving");
+        root.classList.add("il-run");
+      }, 0);
+      out.to([letters, sub, hint], { opacity: 0, y: -10, duration: 0.35, ease: "power2.in", stagger: { each: 0.012, from: "end" } }, 0);
+
+      if (target && target.width) {
+        // the logo leaves the stage so it can fly freely over the page
+        const dx = (target.left + target.width / 2) - (from.left + from.width / 2);
+        const dy = (target.top + target.height / 2) - (from.top + from.height / 2);
+        const sc = Math.min(target.width, target.height) / from.width;
+        out.to(logo, { x: dx, y: dy, scale: sc, duration: 0.95, ease: "power3.inOut" }, 0.2);
+      } else {
+        out.to(logo, { opacity: 0, scale: 0.8, duration: 0.4 }, 0.2);
       }
+
+      out.to(glow, { opacity: 0, duration: 0.6, ease: "power2.out" }, 0.35);
+      out.to(bg, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.45);
+      if (nav) out.to(nav, { opacity: 1, duration: 0.55, ease: "power2.out" }, 0.85);
+      if (brandImg) out.set(brandImg, { opacity: 1 }, 1.12);
+      out.set(logo, { opacity: 0 }, 1.14);
+    };
+
+    const exit = () => {
+      if (exiting || finished) return;
+      exiting = true;
+      if (tl) tl.kill();
+      // make sure the mark is the finished logo before flying
+      g.set([ring, dot], { opacity: 0 });
+      g.set(logo, { opacity: 1, scale: 1 });
+      g.set(glow, { opacity: 1 });
+      flyToNav();
+    };
+
+    tl = g.timeline({ defaults: { ease: "power3.out" }, onComplete: exit });
+    tl.to(glow, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0)
+      // 1. ring draws, dot pops in
+      .to(ring, { strokeDashoffset: 0, duration: 0.75, ease: "power2.inOut" }, 0.1)
+      .to(dot, { scale: 1, duration: 0.45, ease: "back.out(2)" }, 0.4)
+      // 2. ring + dot morph into the logo
+      .to([ring, dot], { scale: 0.55, opacity: 0, duration: 0.5, ease: "power2.in", transformOrigin: "50% 50%" }, 1.0)
+      .to(logo, { opacity: 1, scale: 1, duration: 0.65, ease: "back.out(1.6)" }, 1.1)
+      // 3. wordmark, letter by letter (grey -> white)
+      .to(letters, { opacity: 1, y: 0, duration: 0.5, stagger: 0.055 }, 1.45)
+      .to(letters, { color: "#f2f7ff", duration: 0.4, stagger: 0.055 }, 1.6)
+      .to(sub, { opacity: 1, duration: 0.5 }, 2.05)
+      // hold a beat, then exit
+      .to({}, { duration: 0.35 });
+
+    loader.addEventListener("click", exit);
+    onKey = e => {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") exit();
+    };
+    window.addEventListener("keydown", onKey);
+
+    // Never trap a visitor: hard stop.
+    window.setTimeout(() => { exit(); window.setTimeout(cleanup, 1600); }, 7000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cleanup();
     }, { once: true });
   }
 
   showIntroLoader();
+  if (!document.getElementById("intro-loader")) {
+    document.documentElement.classList.remove("il-pending");
+  }
 
   // Thin reading-progress line for the homepage storytelling flow.
   if (!$("#page-progress")) {
@@ -1068,6 +1178,7 @@
   const whenIntroDone = callback => {
     const isBusy = () => {
       const loader = document.getElementById("intro-loader");
+      if (document.documentElement.classList.contains("pt-arriving")) return true;
       return loader && !loader.classList.contains("is-leaving");
     };
 
@@ -1085,7 +1196,7 @@
 
   // Hero animation
   const heroItems = $$( 
-    ".hero .mono, .hero h1, .hero .lead, .hero .acts"
+    ".hero .mono, .hero .lead, .hero .acts"
   );
 
   if (heroItems.length) {
@@ -1199,39 +1310,102 @@ if (document.readyState === "complete") {
   }
 
   /* =========================================================
-     PAGE TRANSITIONS
+     PAGE TRANSITIONS — cinematic framed reveal
+     The opening intro above remains the one-time main loader.
+     This separate transition is only used between inner pages.
   ========================================================= */
 
-  function wipeIn(callback) {
+  const transitionKey = "vistas-acm-page-transition";
+  const transitionLabels = {
+    about: "ABOUT THE CHAPTER",
+    domains: "EXPLORE OUR DOMAINS",
+    events: "WHAT'S HAPPENING",
+    projects: "BUILT BY OUR COMMUNITY",
+    team: "MEET THE TEAM",
+    gallery: "MOMENTS & MEMORIES",
+    contact: "GET IN TOUCH"
+  };
+
+  if (wipe && !$(".pt-frame", wipe)) {
+    wipe.innerHTML = `
+      <div class="pt-aura"></div>
+      <div class="pt-frame">
+        <div class="pt-topline"><span>VISTAS ACM</span><span class="pt-status">STUDENT CHAPTER <i></i></span></div>
+        <div class="pt-centre"><span class="pt-kicker">VISTAS ACM · 2026</span><strong class="pt-title">IDEAS INTO IMPACT</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
+        <div class="pt-bottom"><img src="assets/vistas-acm-blue-logo.jpg" alt=""><span>COMPUTING · COMMUNITY · CREATIVITY</span></div>
+      </div>`;
+    wipe.setAttribute("aria-hidden", "true");
+  }
+
+  function wipeIn(callback, page = "") {
     if (!wipe || reducedMotion) {
       callback();
       return;
     }
 
-    wipe.style.animation = "none";
-    wipe.style.transition = "none";
-    wipe.style.transform = "translateY(100%)";
-
-    void wipe.offsetWidth;
-
-    wipe.style.transition =
-      "transform .55s cubic-bezier(.7,0,.2,1)";
-
-    wipe.style.transform = "translateY(0)";
-
-    setTimeout(callback, 560);
+    try { sessionStorage.setItem(transitionKey, page || "inner"); } catch (_) {}
+    const title = $(".pt-title", wipe);
+    if (title) title.textContent = transitionLabels[page] || "IDEAS INTO IMPACT";
+    wipe.classList.remove("pt-out");
+    wipe.classList.add("pt-in");
+    // Let the frame, title and sweep finish before changing the document.
+    window.setTimeout(callback, 980);
   }
 
   function wipeOut() {
     if (!wipe || reducedMotion) return;
-
-    wipe.style.animation = "none";
-
-    wipe.style.transition =
-      "transform .7s cubic-bezier(.7,0,.2,1)";
-
-    wipe.style.transform = "translateY(-100%)";
+    wipe.classList.remove("pt-in");
+    // Force the browser to commit the covered state before starting the reveal.
+    void wipe.offsetWidth;
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("pt-arriving");
+      wipe.classList.add("pt-out");
+      window.setTimeout(() => {
+        wipe.classList.remove("pt-out");
+      }, 1120);
+    });
   }
+
+  // A transition requested on the previous page is revealed away here.
+  // Home intentionally never uses this transition loader.
+  let incomingTransition = null;
+  try {
+    incomingTransition = sessionStorage.getItem(transitionKey);
+    if (incomingTransition) sessionStorage.removeItem(transitionKey);
+  } catch (_) {}
+  if (incomingTransition && document.body.dataset.page !== "home") {
+    const title = $(".pt-title", wipe || document);
+    if (title) title.textContent = transitionLabels[document.body.dataset.page] || "IDEAS INTO IMPACT";
+    if (wipe && !reducedMotion) {
+      // The loader is already fully drawn by the html.pt-arriving CSS, so it
+      // does not play a second time. Hold briefly for load + fonts, then reveal.
+      let released = false;
+      const releaseIncoming = () => {
+        if (released) return;
+        released = true;
+        window.setTimeout(wipeOut, 450);
+      };
+      const afterPageReady = () => {
+        const fontsReady = document.fonts && document.fonts.ready
+          ? document.fonts.ready.catch(() => {})
+          : Promise.resolve();
+        fontsReady.then(releaseIncoming);
+      };
+      if (document.readyState === "complete") afterPageReady();
+      else window.addEventListener("load", afterPageReady, { once: true });
+      // Safety release for slow networks or a missed load event.
+      window.setTimeout(releaseIncoming, 3500);
+    } else {
+      document.documentElement.classList.remove("pt-arriving");
+    }
+  }
+
+  // Back/forward cache: never restore a page stuck under the loader.
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted || !wipe) return;
+    document.documentElement.classList.remove("pt-arriving", "il-pending");
+    wipe.classList.remove("pt-in", "pt-out");
+  });
 
   /* =========================================================
      SPA ROUTING
@@ -1273,7 +1447,7 @@ if (document.readyState === "complete") {
     updateNavbar();
     closeMenu();
 
-    if (!first) {
+    if (!first && page !== "home") {
       wipeOut();
     }
   }
@@ -1331,9 +1505,13 @@ if (document.readyState === "complete") {
       event.preventDefault();
 
       if (location.hash.slice(1) !== page) {
-        wipeIn(() => {
+        if (page === "home") {
           location.hash = page;
-        });
+        } else {
+          wipeIn(() => {
+            location.hash = page;
+          }, page);
+        }
       }
 
       return;
@@ -1345,9 +1523,17 @@ if (document.readyState === "complete") {
 
     closeMenu();
 
+    // Home always returns through its normal experience; the cinematic
+    // inner-page transition is reserved for non-home destinations.
+    if (page === "home") {
+      sessionStorage.removeItem(transitionKey);
+      location.href = destination.href;
+      return;
+    }
+
     wipeIn(() => {
       location.href = destination.href;
-    });
+    }, page);
   });
 
   /* =========================================================

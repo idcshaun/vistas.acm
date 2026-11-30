@@ -1,9 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
+<script>
+/* Loader boot: decides, before first paint, which loader owns this page load. */
+(function(){try{var d=document.documentElement;
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var last=location.pathname.split("/").pop().replace(/\.html$/,"");
+var home=(last===""||last==="index");
+if(home){if(sessionStorage.getItem("vistas-acm-intro-seen")!=="1")d.classList.add("il-pending");}
+else if(sessionStorage.getItem("vistas-acm-page-transition")){d.classList.add("pt-arriving");}
+setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
+}catch(e){}})();
+</script>
+<meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <meta name="theme-color" content="#020817">
@@ -19,7 +29,7 @@
     <link rel="icon" href="assets/vistas-acm-blue-logo.jpg">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="assets/site.css?v=3">
+    <link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 
 
@@ -27,7 +37,12 @@
 
     <!-- PAGE TRANSITION -->
     <div id="wipe" aria-hidden="true">
-        <img src="assets/vistas-acm-blue-logo.jpg" alt="">
+      <div class="pt-aura"></div>
+      <div class="pt-frame">
+        <div class="pt-topline"><span>VISTAS ACM</span><span class="pt-status">STUDENT CHAPTER <i></i></span></div>
+        <div class="pt-centre"><span class="pt-kicker">VISTAS ACM · 2026</span><strong class="pt-title">GET IN TOUCH</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
+        <div class="pt-bottom"><img src="assets/vistas-acm-blue-logo.jpg" alt=""><span>COMPUTING · COMMUNITY · CREATIVITY</span></div>
+      </div>
     </div>
 
     <!-- CUSTOM CURSOR -->
@@ -505,10 +520,9 @@
 
     <script src="assets/vendor/gsap.min.js?v=3"></script>
     <script src="assets/vendor/ScrollTrigger.min.js?v=3"></script>
-    <script src="assets/site.js?v=3"></script>
+    <script src="assets/site.js?v=5"></script>
 
     <script src="assets/binary-hover.js?v=3"></script>
 </body>
 
 </html>
-```

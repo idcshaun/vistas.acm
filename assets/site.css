@@ -13,34 +13,6 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;line-h
 h2{font-size:clamp(46px,8vw,104px)}h2 span,h1 span{color:var(--lime)}
 .lead{color:var(--muted);max-width:56ch;font-size:18px}
 
-/* =========================================
-   FIRST-VISIT INTRO LOADER
-========================================= */
-#intro-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    overflow: hidden;
-
-    /* Pure black background */
-    background: #000000;
-
-    opacity: 1;
-    visibility: visible;
-    transition: opacity .65s ease, visibility .65s ease;
-}
-
-#intro-loader video {
-    display: block;
-    width: min(82vw, 900px);
-    max-height: 42vh;
-    object-fit: contain;
-    background: #000000;
-}
-
 #pg{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue2),var(--lime));transform-origin:0;transform:scaleX(0);z-index:60}
 #cur{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,rgba(25,168,255,.11),transparent 65%);pointer-events:none;z-index:1;opacity:0;transition:opacity .4s}
 /* nav */
@@ -63,7 +35,7 @@ h2{font-size:clamp(46px,8vw,104px)}h2 span,h1 span{color:var(--lime)}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:center}
 .hero h1{font-size:clamp(64px,11.5vw,170px);margin:20px 0 24px}
-.hero h1 .w{display:block;animation:wi 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s + 1.7s)}
+.hero h1 .w{display:block;animation:wi 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s + .2s)}
 @keyframes wi{from{opacity:0;transform:translateY(60px) rotate(2deg);filter:blur(12px)}}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
 .hero .mono{animation:up .8s 1.6s backwards}.hero .lead{animation:up .9s 2.3s backwards}.hero .acts{animation:up .9s 2.5s backwards}
@@ -180,7 +152,7 @@ footer{border-top:1px solid var(--line);padding:50px 0;background:var(--bg)}
 .ph{position:relative;padding:190px 0 90px;overflow:hidden;border-bottom:1px solid var(--line)}
 .ph:before{content:"";position:absolute;inset:-30%;background:radial-gradient(40% 50% at 80% 30%,rgba(0,112,255,.5),transparent 70%);animation:aur 14s ease-in-out infinite alternate}
 .ph .wrap{position:relative}.ph h1{font-size:clamp(70px,12.5vw,180px);margin:20px 0 24px}
-.ph h1 .w{display:block;animation:wi 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s + .5s)}
+.ph h1 .w{display:block;animation:wi 1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s + .15s)}
 .ph .mono{animation:up .8s .3s backwards}.ph .lead{animation:up .9s 1s backwards}
 .ph .num{position:absolute;right:-1%;bottom:-.12em;font:800 clamp(160px,34vw,520px)/.8 var(--disp);color:transparent;-webkit-text-stroke:1px rgba(25,168,255,.18);pointer-events:none;user-select:none}
 .crumb{font:500 12px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.crumb a{color:var(--lime);text-decoration:none}
@@ -1459,62 +1431,6 @@ body[data-page]::before {
 
 
 /* =========================================================
-   INTRO LOADER — PURE BLACK VIDEO SCREEN
-   Keep all site backgrounds, grid layers and page content
-   completely behind an opaque black intro screen.
-========================================================= */
-#intro-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 10001 !important;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  overflow: hidden;
-  background: #000 !important;
-  isolation: isolate;
-  opacity: 1;
-  visibility: visible;
-}
-#intro-loader::before,
-#intro-loader::after {
-  content: none !important;
-  display: none !important;
-}
-#intro-loader video {
-  display: block;
-  width: min(75vw, 560px);
-  height: auto;
-  max-height: 35vh;
-  object-fit: contain;
-  background: #000;
-  mix-blend-mode: normal;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-  filter: none;
-}
-#intro-loader .intro-brand {
-  color: #fff;
-}
-body:has(#intro-loader) .vistas-bg-motion {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-}
-body:has(#intro-loader) .vistas-atmosphere-canvas {
-  visibility: hidden !important;
-  opacity: 0 !important;
-}
-@media (max-width: 600px) {
-  #intro-loader video {
-    width: 88vw;
-    max-height: 30vh;
-  }
-}
-
-
-/* =========================================================
    PHASE 9.2 — ONE CONTINUOUS BACKGROUND (grid + blue gradient)
    Every public section now sits on the same fixed backdrop,
    so there are no black / blue "bands" between sections.
@@ -1629,11 +1545,6 @@ body[data-page] .ph .num {
   .jp-hover-word { transition: none !important; }
 }
 
-/* Duplicate loader sizing rule retained without overriding black-screen treatment. */
-#intro-loader video {
-  background: #000;
-  mix-blend-mode: normal;
-}
 /* Homepage hero logo particle field — canvas replaces the <img> once built */
 .hero .mark { isolation: isolate; }
 .hero .mark.has-particles > img { opacity: 0; }
@@ -1648,39 +1559,39 @@ body[data-page] .ph .num {
   .hero .mark > img { opacity: 1 !important; }
 }
 
+
 /* =========================================================
-   INTRO LOADER — TRUE CENTRE
-   The loader was a 2-row grid (video + caption), which pushed the
-   video into the upper half of the screen. The video is now pinned
-   to the exact centre of the viewport and the caption sits below it.
+   OPENING LOADER  (ring -> logo -> wordmark -> logo flies to navbar)
+   Built in assets/site.js (showIntroLoader). Plays once per tab session.
 ========================================================= */
-#intro-loader {
-  display: block;
-  padding: 0;
-}
-#intro-loader video {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-}
-#intro-loader .intro-brand {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + min(24vh, 190px));
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 90vw;
-  text-align: center;
-  white-space: nowrap;
-}
-@media (max-width: 600px) {
-  #intro-loader .intro-brand {
-    top: calc(50% + min(20vh, 150px));
-    font-size: 13px;
-  }
-}
+#intro-loader{position:fixed;inset:0;z-index:10001;pointer-events:auto;cursor:progress;overflow:hidden}
+#intro-loader .il-bg{position:absolute;inset:0;background:#020817}
+#intro-loader .il-glow{position:absolute;inset:0;opacity:0;
+  background:
+    radial-gradient(60% 38% at 50% 112%,rgba(8,123,255,.65),transparent 72%),
+    radial-gradient(40% 28% at 50% -8%,rgba(22,168,255,.22),transparent 70%)}
+#intro-loader .il-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
+  display:flex;flex-direction:column;align-items:center;gap:22px}
+#intro-loader .il-mark{position:relative;width:clamp(92px,16vw,128px);aspect-ratio:1}
+#intro-loader .il-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#intro-loader .il-ring circle{fill:none;stroke:#f2f7ff;stroke-linecap:round}
+#intro-loader .il-ring .il-ring-c{stroke-width:5}
+#intro-loader .il-ring .il-dot{fill:#f2f7ff;stroke:none}
+#intro-loader .il-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;
+  filter:drop-shadow(0 0 28px rgba(22,168,255,.45))}
+#intro-loader .il-word{display:flex;font:800 clamp(40px,8vw,68px)/1 var(--disp);letter-spacing:.06em;
+  text-transform:uppercase;white-space:pre;color:#f2f7ff}
+#intro-loader .il-word span{display:inline-block;opacity:0;will-change:transform,opacity}
+#intro-loader .il-sub{font:500 11px/1 var(--mono);letter-spacing:.34em;text-transform:uppercase;color:var(--lime);opacity:0;margin-top:-6px}
+#intro-loader .il-hint{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  font:500 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:rgba(154,172,196,.55)}
+html.il-lock,html.il-lock body{overflow:hidden}
+/* hold the hero headline words until the loader starts leaving */
+body:has(#intro-loader:not(.is-leaving)) .hero h1 .w,
+body:has(#intro-loader:not(.is-leaving)) .ph h1 .w{animation-play-state:paused}
+html.il-run .hero h1 .w{animation-delay:calc(var(--i)*.12s + .25s)}
+html.il-run .ph h1 .w{animation-delay:calc(var(--i)*.12s + .15s)}
+@media (prefers-reduced-motion:reduce){#intro-loader{display:none}}
 
 /* =========================================================
    HIDE PAGE SCROLLBAR
@@ -1698,3 +1609,80 @@ body::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+/* =========================================================
+   CINEMATIC INNER-PAGE TRANSITION LOADER
+   Inspired by the framed, warm-glow loading reference; recoloured
+   to the VISTAS ACM midnight-blue / electric-blue identity.
+   The original GSAP opening loader remains untouched.
+========================================================= */
+#wipe{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transform:none;background:#020713;animation:none}
+#wipe.pt-in{opacity:1;visibility:visible;pointer-events:all}
+#wipe .pt-aura{position:absolute;inset:-18%;background:radial-gradient(ellipse at 50% 48%,rgba(0,132,255,.22),transparent 42%),radial-gradient(ellipse at 50% 50%,rgba(25,95,255,.12),transparent 62%);filter:blur(28px);opacity:0;transform:scale(.82);transition:opacity .65s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+#wipe.pt-in .pt-aura{opacity:1;transform:scale(1.08)}
+#wipe .pt-frame{position:relative;width:min(88vw,1180px);height:min(72vh,650px);min-height:390px;border:1px solid rgba(103,184,255,.5);border-radius:12px;background:linear-gradient(145deg,rgba(5,17,36,.98),rgba(2,8,20,.98));box-shadow:0 0 0 1px rgba(23,120,255,.12),0 0 38px rgba(0,132,255,.24),0 0 110px rgba(0,95,255,.14);overflow:hidden;opacity:0;transform:translateY(22px) scale(.965);transition:opacity .45s ease .08s,transform .72s cubic-bezier(.2,.75,.2,1) .05s}
+#wipe.pt-in .pt-frame{opacity:1;transform:translateY(0) scale(1)}
+#wipe .pt-frame:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(46,151,255,.09) 48%,transparent 72%);transform:translateX(-110%)}
+#wipe.pt-in .pt-frame:before{animation:pt-sweep 1.15s .12s ease-out forwards}
+#wipe .pt-topline{position:absolute;top:0;left:0;right:0;height:38px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(120,180,255,.13);font:500 9px/1 var(--mono);letter-spacing:.15em;color:#9bb8d8}
+#wipe .pt-status{color:#6f9bc8;font-size:8px;letter-spacing:.12em}
+#wipe .pt-status i{display:inline-block;width:5px;height:5px;margin-left:7px;border-radius:50%;background:#39aaff;box-shadow:0 0 10px #39aaff;animation:pt-pulse 1s ease-in-out infinite}
+#wipe .pt-centre{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
+#wipe .pt-kicker{font:500 9px/1 var(--mono);letter-spacing:.3em;color:#61baff;margin-bottom:20px;opacity:0;transform:translateY(10px)}
+#wipe.pt-in .pt-kicker{animation:pt-rise .55s .22s forwards}
+#wipe .pt-title{max-width:100%;font:800 clamp(25px,5vw,64px)/.98 var(--disp);letter-spacing:.035em;color:#f3f8ff;text-shadow:0 0 28px rgba(52,155,255,.18);opacity:0;transform:translateY(16px);overflow-wrap:anywhere}
+#wipe.pt-in .pt-title{animation:pt-rise .65s .32s cubic-bezier(.2,.75,.2,1) forwards}
+#wipe .pt-loading{display:flex;gap:6px;margin-top:30px}
+#wipe .pt-loading i{width:4px;height:4px;border-radius:50%;background:#56baff;box-shadow:0 0 10px #248fff;animation:pt-dot .85s ease-in-out infinite}
+#wipe .pt-loading i:nth-child(2){animation-delay:.12s}#wipe .pt-loading i:nth-child(3){animation-delay:.24s}
+#wipe .pt-bottom{position:absolute;left:20px;right:20px;bottom:18px;display:flex;align-items:center;justify-content:space-between}
+#wipe .pt-bottom img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(42,145,255,.4))}
+#wipe .pt-bottom span{font:500 8px/1 var(--mono);letter-spacing:.18em;color:#6f8eaf}
+#wipe.pt-out{opacity:0;visibility:hidden;transition:opacity .55s ease .18s,visibility 0s linear .75s}
+#wipe.pt-out .pt-frame{transform:scale(1.025);opacity:0;transition:opacity .42s ease,transform .65s cubic-bezier(.7,0,.2,1)}
+#wipe.pt-out .pt-aura{opacity:0;transform:scale(1.2)}
+@keyframes pt-sweep{to{transform:translateX(110%)}}
+@keyframes pt-rise{to{opacity:1;transform:translateY(0)}}
+@keyframes pt-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes pt-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media(max-width:600px){#wipe .pt-frame{width:calc(100vw - 34px);height:min(62vh,520px);min-height:330px;border-radius:9px}#wipe .pt-topline{padding:0 13px}#wipe .pt-bottom{left:14px;right:14px;bottom:13px}#wipe .pt-bottom img{width:36px;height:36px}#wipe .pt-bottom span{font-size:6px;letter-spacing:.1em}#wipe .pt-centre{left:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){#wipe{display:none!important}}
+
+
+/* =========================================================
+   TRANSITION STABILITY PATCH
+   Keep the document and the reveal layer on the same dark base
+   to prevent white flashes between page paints.
+========================================================= */
+html, body { background-color: #020817 !important; }
+#wipe { background-color: #020713 !important; backface-visibility: hidden; transform: translateZ(0); will-change: opacity, visibility; }
+#wipe.pt-in { opacity: 1 !important; visibility: visible !important; }
+#wipe.pt-out { opacity: 0 !important; visibility: hidden !important; transition: opacity .82s cubic-bezier(.22,.7,.2,1), visibility 0s linear .9s !important; }
+#wipe.pt-out .pt-frame { opacity: 0; transform: scale(1.035) translateY(-8px); transition: opacity .68s ease, transform .82s cubic-bezier(.22,.7,.2,1) !important; }
+#wipe.pt-out .pt-aura { opacity: 0; transform: scale(1.18); transition: opacity .72s ease, transform .82s ease !important; }
+@media (prefers-reduced-motion: reduce) { #wipe { display: none !important; } }
+
+
+/* =========================================================
+   LOADER HAND-OFF FIX
+   1. il-pending : home page, intro not yet seen -> hide the page
+      until the intro overlay exists (no flash of the hero).
+   2. pt-arriving: inner page opened from a section transition ->
+      the section loader is already fully drawn (no second replay),
+      and hero text waits until the loader starts to leave.
+========================================================= */
+html.il-pending body > *:not(#intro-loader){visibility:hidden}
+html.il-pending .hero h1 .w,
+html.pt-arriving .hero h1 .w,
+html.pt-arriving .ph h1 .w{animation-play-state:paused}
+
+html.pt-arriving #wipe{opacity:1!important;visibility:visible!important;pointer-events:all;transition:none!important}
+html.pt-arriving #wipe .pt-aura{opacity:1;transform:scale(1.08);transition:none!important}
+html.pt-arriving #wipe .pt-frame{opacity:1;transform:none;transition:none!important}
+html.pt-arriving #wipe .pt-frame:before{animation:none;transform:translateX(110%)}
+html.pt-arriving #wipe .pt-kicker,
+html.pt-arriving #wipe .pt-title{opacity:1;transform:none;animation:none}
+
+/* keep text visible while the whole frame fades away */
+#wipe.pt-out .pt-kicker,
+#wipe.pt-out .pt-title{opacity:1;transform:none}
