@@ -1052,88 +1052,116 @@
   ========================================================= */
 
   function initGSAP() {
-    if (
-      reducedMotion ||
-      !window.gsap ||
-      !window.ScrollTrigger
-    ) {
-      return;
-    }
+  if (
+    reducedMotion ||
+    !window.gsap ||
+    !window.ScrollTrigger
+  ) {
+    return;
+  }
 
-    const gsap = window.gsap;
+  const gsap = window.gsap;
 
-    gsap.registerPlugin(window.ScrollTrigger);
+  gsap.registerPlugin(window.ScrollTrigger);
 
-    const heroItems = $$(
-      ".hero .mono, .hero h1, .hero .lead, .hero .acts"
-    );
-
-    // Wait for the first-visit video loader to leave, so the hero reveal is
-    // actually seen instead of playing out behind the loader.
-    const whenIntroDone = callback => {
-      const isBusy = () => {
-        const loader = document.getElementById("intro-loader");
-        return loader && !loader.classList.contains("is-leaving");
-      };
-      if (!isBusy()) return callback();
-      const started = performance.now();
-      const timer = window.setInterval(() => {
-        if (!isBusy() || performance.now() - started > 9000) {
-          window.clearInterval(timer);
-          callback();
-        }
-      }, 60);
+  // Wait until intro loader disappears
+  const whenIntroDone = callback => {
+    const isBusy = () => {
+      const loader = document.getElementById("intro-loader");
+      return loader && !loader.classList.contains("is-leaving");
     };
 
-    if (heroItems.length) {
-      whenIntroDone(() => {
-        gsap.fromTo(
-          heroItems,
-          {
-            y: 30,
-            opacity: 0
-          },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.85,
-            stagger: 0.12,
-            ease: "power3.out",
-            delay: 0.2,
-            clearProps: "transform,opacity"
-          }
-        );
-      });
-    }
+    if (!isBusy()) return callback();
 
-    $$(".gsap-reveal").forEach(element => {
+    const started = performance.now();
+
+    const timer = window.setInterval(() => {
+      if (!isBusy() || performance.now() - started > 9000) {
+        window.clearInterval(timer);
+        callback();
+      }
+    }, 60);
+  };
+
+  // Hero animation
+  const heroItems = $$( 
+    ".hero .mono, .hero h1, .hero .lead, .hero .acts"
+  );
+
+  if (heroItems.length) {
+    whenIntroDone(() => {
       gsap.fromTo(
-        element,
+        heroItems,
         {
-          y: 34,
+          y: 30,
           opacity: 0
         },
         {
           y: 0,
           opacity: 1,
-          duration: 0.8,
+          duration: 0.85,
+          stagger: 0.12,
           ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 86%",
-            once: true
-          }
+          delay: 0.2,
+          clearProps: "transform,opacity"
         }
       );
     });
   }
 
-  if (document.readyState === "complete") {
-    initGSAP();
-  } else {
-    window.addEventListener("load", initGSAP, { once: true });
+  // Scroll reveal
+  $$(".gsap-reveal").forEach(element => {
+    gsap.fromTo(
+      element,
+      {
+        y: 34,
+        opacity: 0
+      },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: element,
+          start: "top 86%",
+          once: true,
+          invalidateOnRefresh: true
+        }
+      }
+    );
+  });
+
+  // Mobile layout refresh
+  const refresh = () => {
+    window.ScrollTrigger.refresh();
+  };
+
+  window.addEventListener("load", refresh, { once: true });
+
+  window.addEventListener("resize", () => {
+    clearTimeout(window._gsapRefreshTimer);
+
+    window._gsapRefreshTimer = setTimeout(refresh, 250);
+  });
+
+  window.addEventListener("orientationchange", () => {
+    setTimeout(refresh, 400);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(refresh);
   }
+
+  setTimeout(refresh, 500);
+}
+
+if (document.readyState === "complete") {
+  initGSAP();
+} else {
+  window.addEventListener("load", initGSAP, { once: true });
+}
 
   /* =========================================================
      CONTACT FORM
