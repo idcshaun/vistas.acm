@@ -10,7 +10,7 @@
   const EXCLUDED = [
     ".card", "[class*=\"card\"]", ".container", "[class*=\"-container\"]", "[class*=\"__container\"]",
     ".step", ".journey-step", ".ev", ".mini", ".form", ".nav", "#nv",
-    "header", "footer", ".team-showcase", ".team-slide-info",
+    "footer", ".hero .acts", ".team-showcase", ".team-slide-info",
     ".team-preview-info", ".instagram-placeholder", ".instagram-feed",
     ".info", ".member-bio", ".member-socials", ".member-social-button",
     "button", "input", "textarea", "select", "option",

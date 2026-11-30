@@ -1068,23 +1068,42 @@
       ".hero .mono, .hero h1, .hero .lead, .hero .acts"
     );
 
-    if (heroItems.length) {
-      gsap.fromTo(
-        heroItems,
-        {
-          y: 30,
-          opacity: 0
-        },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: "power3.out",
-          delay: 0.2,
-          clearProps: "transform,opacity"
+    // Wait for the first-visit video loader to leave, so the hero reveal is
+    // actually seen instead of playing out behind the loader.
+    const whenIntroDone = callback => {
+      const isBusy = () => {
+        const loader = document.getElementById("intro-loader");
+        return loader && !loader.classList.contains("is-leaving");
+      };
+      if (!isBusy()) return callback();
+      const started = performance.now();
+      const timer = window.setInterval(() => {
+        if (!isBusy() || performance.now() - started > 9000) {
+          window.clearInterval(timer);
+          callback();
         }
-      );
+      }, 60);
+    };
+
+    if (heroItems.length) {
+      whenIntroDone(() => {
+        gsap.fromTo(
+          heroItems,
+          {
+            y: 30,
+            opacity: 0
+          },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: "power3.out",
+            delay: 0.2,
+            clearProps: "transform,opacity"
+          }
+        );
+      });
     }
 
     $$(".gsap-reveal").forEach(element => {

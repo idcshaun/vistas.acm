@@ -90,7 +90,18 @@
     probe.width = sw; probe.height = sh;
     pctx.clearRect(0, 0, sw, sh);
     pctx.drawImage(img, 0, 0);
-    const data = pctx.getImageData(0, 0, sw, sh).data;
+    let data;
+    try {
+      data = pctx.getImageData(0, 0, sw, sh).data;
+    } catch (err) {
+      // Happens when the page is opened from file:// (browser blocks pixel reads).
+      // Keep the normal logo visible instead of failing silently.
+      console.warn('[VISTAS] Logo particles disabled - serve the site over http://localhost to enable them.', err);
+      ready = false;
+      mark.classList.remove('has-particles');
+      canvas.style.display = 'none';
+      return;
+    }
 
     const scale = drawW / sw;                                  // css px per source px
     const step = Math.max(1, Math.round(1.7 / scale));          // ~1.7 css px per particle
@@ -169,11 +180,14 @@
   }
   function onLeave() { pointer.inside = false; pointer.vx = pointer.vy = 0; wake(); }
 
-  window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('pointerdown', onMove, { passive: true });
+  const cap = { passive: true, capture: true };
+  window.addEventListener('pointermove', onMove, cap);
+  window.addEventListener('mousemove', onMove, cap);          // belt and braces for older engines
+  window.addEventListener('pointerdown', onMove, cap);
   document.documentElement.addEventListener('pointerleave', onLeave);
+  document.addEventListener('mouseleave', onLeave);
   window.addEventListener('blur', onLeave);
-  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') onLeave(); });
+  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') onLeave(); }, cap);
   window.addEventListener('pointercancel', onLeave);
 
   /* ---------- simulation ---------- */
