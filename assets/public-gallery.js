@@ -36,7 +36,7 @@ function renderFilters() {
   filtersEl.replaceChildren();
   const events = [...new Set(items.map(item => (item.event_name || "Community").trim()).filter(Boolean))];
   ["all", ...events].forEach(value => {
-    const button = node("button", "gallery-filter", value === "all" ? "All moments" : value);
+    const button = node("button", "gallery-filter", value === "all" ? "All" : value);
     button.type = "button";
     button.setAttribute("aria-pressed", String(activeEvent === value));
     button.classList.toggle("is-active", activeEvent === value);
@@ -62,8 +62,8 @@ function createCard(item, index) {
   image.onerror = () => button.remove();
   const overlay = node("span", "gallery-tile-overlay");
   const meta = node("span", "gallery-tile-meta mono", item.event_name || "VISTAS ACM / COMMUNITY");
-  const title = node("strong", "gallery-tile-title", item.title || "A moment from the chapter");
-  const expand = node("span", "gallery-tile-expand", "↗");
+  const title = node("strong", "gallery-tile-title", item.title || "VISTAS ACM");
+  const expand = node("span", "gallery-tile-expand", "+");
   overlay.append(meta, title, expand);
   button.append(image, overlay);
   button.addEventListener("click", () => openLightbox(item, index));
@@ -76,7 +76,7 @@ function renderGrid() {
   grid.replaceChildren();
   if (!visibleItems.length) {
     const state = node("div", "gallery-state");
-    state.append(node("span", "mono", "NO FRAMES IN THIS COLLECTION"), node("p", "", "Try another event or check back as new moments are added."));
+    state.append(node("span", "mono", "NO ITEMS IN THIS COLLECTION"), node("p", "", "Try another event or check back as new moments are added."));
     grid.append(state);
     return;
   }
@@ -88,7 +88,7 @@ function updateLightbox() {
   if (!item) return;
   lightboxImage.src = safeURL(item.media_url);
   lightboxImage.alt = item.title || "VISTAS ACM gallery photograph";
-  lightboxTitle.textContent = item.title || "A moment from the chapter";
+  lightboxTitle.textContent = item.title || "VISTAS ACM";
   lightboxDescription.textContent = item.description || "";
   lightboxEvent.textContent = item.event_name || "VISTAS ACM / COMMUNITY";
 }
@@ -136,7 +136,7 @@ async function init() {
     renderGrid();
     if (!items.length) {
       const state = node("div", "gallery-state");
-      state.append(node("span", "mono", "THE ARCHIVE IS TAKING SHAPE"), node("p", "", "Published photographs will appear here as the chapter adds them through the gallery manager."));
+      state.append(node("span", "mono", "NO ITEMS YET"), node("p", "", "Published photographs will appear here as the chapter adds them through the gallery manager."));
       grid.replaceChildren(state);
     }
   } catch (error) {
@@ -152,8 +152,23 @@ $("gallery-lightbox-close")?.addEventListener("click", closeLightbox);
 $("gallery-prev")?.addEventListener("click", () => moveLightbox(-1));
 $("gallery-next")?.addEventListener("click", () => moveLightbox(1));
 lightbox?.addEventListener("click", event => { if (event.target === lightbox) closeLightbox(); });
+let swipeX = null;
+lightbox?.addEventListener("touchstart", event => { swipeX = event.changedTouches[0].clientX; }, { passive: true });
+lightbox?.addEventListener("touchend", event => {
+  if (swipeX === null) return;
+  const delta = event.changedTouches[0].clientX - swipeX;
+  swipeX = null;
+  if (Math.abs(delta) > 50) moveLightbox(delta < 0 ? 1 : -1);
+}, { passive: true });
 document.addEventListener("keydown", event => {
   if (!lightbox?.classList.contains("is-open")) return;
+  if (event.key === "Tab") {
+    const focusable = [...lightbox.querySelectorAll("button")];
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
   if (event.key === "Escape") closeLightbox();
   if (event.key === "ArrowLeft") moveLightbox(-1);
   if (event.key === "ArrowRight") moveLightbox(1);
