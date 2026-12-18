@@ -7,6 +7,14 @@
 (() => {
   "use strict";
 
+  // The decode effect is a pointer/keyboard hover interaction. Skip it on touch-only
+  // devices and for visitors who prefer reduced motion: nothing to see, and no need
+  // to wrap every word of the page in its own element.
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  ) return;
+
   const EXCLUDED = [
     ".card", "[class*=\"card\"]", ".container", "[class*=\"-container\"]", "[class*=\"__container\"]",
     ".step", ".journey-step", ".ev", ".mini", ".form", ".nav", "#nv",
@@ -122,7 +130,6 @@
       span.textContent = piece;
       span.dataset.originalText = piece;
       span.dataset.binaryAnimating = "0";
-      span.setAttribute("aria-label", piece);
 
       span.addEventListener("mouseenter", () => scrambleToEnglish(span));
       span.addEventListener("mouseleave", () => stopAnimation(span));

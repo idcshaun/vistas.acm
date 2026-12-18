@@ -44,9 +44,9 @@ function renderFeatured(event) {
   const link = $("featured-link");
 
   if (!event) {
-    title.textContent = "A space to learn, build and connect.";
-    description.textContent = "Discover the workshops, talks and experiences organised by the VISTAS ACM Student Chapter.";
-    date.textContent = "THE VISTAS ACM PROGRAM";
+    title.textContent = "Chapter events";
+    description.textContent = "Workshops, talks and sessions organised by the VISTAS ACM Student Chapter are listed here.";
+    date.textContent = "CHAPTER PROGRAM";
     meta.replaceChildren();
     link.hidden = true;
     visual.style.removeProperty("--event-image");
@@ -55,7 +55,7 @@ function renderFeatured(event) {
 
   title.textContent = event.title || "VISTAS ACM Event";
   description.textContent = event.description || "A VISTAS ACM community experience.";
-  date.textContent = isUpcoming(event) ? "UP NEXT · " + formatDate(event.event_date).toUpperCase() : "FROM THE CHAPTER ARCHIVE";
+  date.textContent = isUpcoming(event) ? "UP NEXT · " + formatDate(event.event_date).toUpperCase() : "PAST EVENT";
   visual.style.setProperty("--event-image", event.image_url ? `url("${safeURL(event.image_url)}")` : "none");
 
   meta.replaceChildren();
@@ -68,7 +68,7 @@ function renderFeatured(event) {
     link.href = registration;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "Register / Learn more ↗";
+    link.textContent = "Register or learn more";
   }
 }
 
@@ -98,11 +98,11 @@ function createEventCard(event, index) {
 
   const registration = safeURL(event.registration_url);
   if (registration) {
-    const anchor = makeElement("a", "event-card-link", "Explore ↗");
+    const anchor = makeElement("a", "event-card-link", "Details");
     anchor.href = registration;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
-    anchor.setAttribute("aria-label", `Explore ${event.title || "event"}`);
+    anchor.setAttribute("aria-label", `Details for ${event.title || "event"}`);
     footer.append(anchor);
   } else {
     footer.append(makeElement("span", "event-card-status", isUpcoming(event) ? "UPCOMING" : "COMPLETED"));

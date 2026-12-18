@@ -568,11 +568,20 @@
         window.addEventListener("resize", resizeCanvas);
       }
 
+      let heroVisible = true;
+
       document.addEventListener("visibilitychange", () => {
-        document.hidden
+        document.hidden || !heroVisible
           ? stopParticles()
           : startParticles();
       });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(entries => {
+          heroVisible = entries[0].isIntersecting;
+          heroVisible ? startParticles() : stopParticles();
+        }).observe(hero);
+      }
 
       startParticles();
     }
@@ -1119,43 +1128,51 @@
     requestAnimationFrame(animate);
   }
 
-  const revealElements = $$(".rv");
+  let revealObserver = null;
 
-  if (
-    "IntersectionObserver" in window &&
-    !reducedMotion
-  ) {
-    const observer = new IntersectionObserver(
+  const showNow = element => {
+    element.classList.add("in");
+    const counter = element.matches("[data-n]") ? element : $("[data-n]", element);
+    if (counter) countUp(counter);
+  };
+
+  if ("IntersectionObserver" in window && !reducedMotion) {
+    revealObserver = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
-
-          entry.target.classList.add("in");
-
-          const counter = $("[data-n]", entry.target);
-
-          if (counter) countUp(counter);
-
-          observer.unobserve(entry.target);
+          showNow(entry.target);
+          revealObserver.unobserve(entry.target);
         });
       },
-      { threshold: 0.14 }
+      { threshold: 0.14, rootMargin: "0px 0px -4% 0px" }
     );
-
-    revealElements.forEach((element, index) => {
-      element.style.transitionDelay =
-        `${(index % 4) * 70}ms`;
-
-      observer.observe(element);
-    });
-
-  } else {
-    revealElements.forEach(element => {
-      element.classList.add("in");
-    });
-
-    $$("[data-n]").forEach(countUp);
   }
+
+  let revealIndex = 0;
+  const watchReveal = element => {
+    if (element.dataset.rvWatched) return;
+    element.dataset.rvWatched = "1";
+    if (!revealObserver) return showNow(element);
+    element.style.transitionDelay = `${(revealIndex++ % 4) * 70}ms`;
+    revealObserver.observe(element);
+  };
+
+  $$(".rv").forEach(watchReveal);
+
+  // Cards rendered later by the data modules (events, projects, home feeds)
+  // join the same reveal system instead of staying hidden.
+  if ("MutationObserver" in window) {
+    new MutationObserver(records => {
+      records.forEach(record => record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1) return;
+        if (node.matches(".rv")) watchReveal(node);
+        $$(".rv", node).forEach(watchReveal);
+      }));
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (!revealObserver) $$("[data-n]").forEach(countUp);
 
   /* =========================================================
      GSAP ENHANCEMENTS
@@ -1244,6 +1261,66 @@
     );
   });
 
+  // Subtle depth on desktop only. gsap.matchMedia() reverts every tween and
+  // ScrollTrigger it creates when the breakpoint changes or the page unloads.
+  const motion = gsap.matchMedia();
+
+  motion.add("(min-width: 861px) and (hover: hover)", () => {
+    $$(".ph .num").forEach(element => {
+      gsap.fromTo(
+        element,
+        { yPercent: -4 },
+        {
+          yPercent: 14,
+          ease: "none",
+          scrollTrigger: {
+            trigger: element.closest(".ph") || element,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.6
+          }
+        }
+      );
+    });
+
+    const mark = $(".hero .mark");
+    if (mark) {
+      gsap.to(mark, {
+        yPercent: 8,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6
+        }
+      });
+    }
+
+    const statement = $(".chapter-statement-copy");
+    if (statement) {
+      gsap.fromTo(
+        statement,
+        { xPercent: -1.5 },
+        {
+          xPercent: 1.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".chapter-statement",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.8
+          }
+        }
+      );
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    motion.revert();
+    window.ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+  }, { once: true });
+
   // Mobile layout refresh
   const refresh = () => {
     window.ScrollTrigger.refresh();
@@ -1278,6 +1355,10 @@ if (document.readyState === "complete") {
      CONTACT FORM
   ========================================================= */
 
+  // Set the chapter's confirmed address here (or on <form data-email="...">).
+  // While empty, the visitor's mail app opens without a recipient.
+  const CONTACT_EMAIL = "";
+
   const contactForm = $("#f");
 
   if (contactForm) {
@@ -1299,8 +1380,10 @@ if (document.readyState === "complete") {
         "VISTAS ACM membership request"
       );
 
+      const recipient = (contactForm.dataset.email || CONTACT_EMAIL || "").trim();
+
       location.href =
-        `mailto:?subject=${subject}&body=${encodeURIComponent(body)}`;
+        `mailto:${encodeURIComponent(recipient).replace(/%40/g, "@")}?subject=${subject}&body=${encodeURIComponent(body)}`;
 
       setText(
         $("#ok"),
@@ -1331,7 +1414,7 @@ if (document.readyState === "complete") {
       <div class="pt-aura"></div>
       <div class="pt-frame">
         <div class="pt-topline"><span>VISTAS ACM</span><span class="pt-status">STUDENT CHAPTER <i></i></span></div>
-        <div class="pt-centre"><span class="pt-kicker">VISTAS ACM · 2026</span><strong class="pt-title">IDEAS INTO IMPACT</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
+        <div class="pt-centre"><span class="pt-kicker">ACM STUDENT CHAPTER</span><strong class="pt-title">IDEAS INTO IMPACT</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
         <div class="pt-bottom"><img src="assets/vistas-acm-blue-logo.jpg" alt=""><span>COMPUTING · COMMUNITY · CREATIVITY</span></div>
       </div>`;
     wipe.setAttribute("aria-hidden", "true");
@@ -1581,6 +1664,7 @@ if (document.readyState === "complete") {
 (() => {
   const page = document.body?.dataset?.page;
   if (!page || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(max-width: 860px), (pointer: coarse)").matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "vistas-atmosphere-canvas";
@@ -1713,6 +1797,8 @@ if (document.readyState === "complete") {
   const body = document.body;
   if (!body || !body.matches("[data-page]")) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(max-width: 860px), (pointer: coarse)").matches) return;
+  if (navigator.connection && navigator.connection.saveData) return;
   if (document.getElementById("vistas-bg-motion")) return;
 
   const layer = document.createElement("div");
@@ -1729,6 +1815,9 @@ if (document.readyState === "complete") {
   video.preload = "metadata";
   video.setAttribute("muted", "");
   video.setAttribute("playsinline", "");
+
+  // If the optional video file is not deployed, drop the layer quietly.
+  video.addEventListener("error", () => layer.remove(), { once: true });
 
   layer.appendChild(video);
   body.prepend(layer);

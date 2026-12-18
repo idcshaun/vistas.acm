@@ -1,4 +1,4 @@
-VISTAS ACM — CHANGED FILES PATCH
+robocopy C:\Users\idcsh\Downloads\vistas.acm-main-revamped\vistas.acm-main C:\Temp\vistas-check /E /XD .git node_modules .nextVISTAS ACM — CHANGED FILES PATCH
 
 This patch contains only files that differ between the earlier fixed ZIP and the newly uploaded fixed(1) ZIP.
 

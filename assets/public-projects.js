@@ -46,16 +46,16 @@ function renderFeatured(project) {
   media.replaceChildren();
 
   if (!project) {
-    category.textContent = "THE VISTAS ACM PROJECT SPACE";
-    title.textContent = "Ideas deserve to be built.";
-    description.textContent = "A showcase of experiments, useful tools and collaborative work from our community.";
+    category.textContent = "FEATURED PROJECT";
+    title.textContent = "Projects will be featured here.";
+    description.textContent = "Published chapter projects appear in this space.";
     link.hidden = true;
     return;
   }
 
-  category.textContent = (project.category || "COMMUNITY PROJECT").toUpperCase();
+  category.textContent = (project.category || "PROJECT").toUpperCase();
   title.textContent = project.title || "Untitled project";
-  description.textContent = project.description || "A project built by the VISTAS ACM community.";
+  description.textContent = project.description || "A project by members of the VISTAS ACM chapter.";
   setImage(media, project.image_url, project.title);
   const url = safeURL(project.project_url);
   link.hidden = !url;
@@ -75,15 +75,15 @@ function createCard(project, index) {
   visual.append(node("span", "project-card-index", String(index + 1).padStart(2, "0")));
 
   const body = node("div", "project-card-body");
-  const category = node("span", "project-card-category mono", project.category || "COMMUNITY PROJECT");
+  const category = node("span", "project-card-category mono", project.category || "PROJECT");
   const title = node("h3", "", project.title || "Untitled project");
   const description = node("p", "project-card-description", project.description || "More details about this project will be shared soon.");
   const footer = node("div", "project-card-footer");
-  footer.append(node("span", "project-card-label mono", "VISTAS ACM / PROJECT"));
+  footer.append(node("span", "project-card-label mono", "VISTAS ACM"));
 
   const url = safeURL(project.project_url);
   if (url) {
-    const anchor = node("a", "project-card-link", "View project ↗");
+    const anchor = node("a", "project-card-link", "View project");
     anchor.href = url;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";

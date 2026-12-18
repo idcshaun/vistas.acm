@@ -15,22 +15,30 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
 <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020817">
+  <meta name="description" content="Prototypes, tools and collaborative projects built by members of the VISTAS ACM Student Chapter.">
 
   <title>Projects · VISTAS ACM</title>
 
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VISTAS ACM Student Chapter">
+  <meta property="og:description" content="Prototypes, tools and collaborative projects built by members of the VISTAS ACM Student Chapter.">
+  <meta property="og:image" content="assets/vistas-acm-blue-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="icon" href="assets/vistas-acm-blue-logo.jpg">
-  <link rel="stylesheet" href="assets/site.css?v=5">
+  <link rel="stylesheet" href="assets/site.css?v=6">
 </head>
 
 <body data-page="projects">
+  <a class="skip-link" href="#top">Skip to content</a>
 
   <div id="wipe" aria-hidden="true">
       <div class="pt-aura"></div>
       <div class="pt-frame">
         <div class="pt-topline"><span>VISTAS ACM</span><span class="pt-status">STUDENT CHAPTER <i></i></span></div>
-        <div class="pt-centre"><span class="pt-kicker">VISTAS ACM · 2026</span><strong class="pt-title">BUILT BY OUR COMMUNITY</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
+        <div class="pt-centre"><span class="pt-kicker">ACM STUDENT CHAPTER</span><strong class="pt-title">BUILT BY OUR COMMUNITY</strong><span class="pt-loading"><i></i><i></i><i></i></span></div>
         <div class="pt-bottom"><img src="assets/vistas-acm-blue-logo.jpg" alt=""><span>COMPUTING · COMMUNITY · CREATIVITY</span></div>
       </div>
     </div>
@@ -48,9 +56,7 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
       </span>
     </a>
 
-    <button class="mt" id="mt" aria-expanded="false" aria-label="Open menu">
-      ☰
-    </button>
+    <button class="mt" id="mt" aria-expanded="false" aria-label="Open menu"><span class="mt-bars" aria-hidden="true"><i></i><i></i></span></button>
 
     <div class="menu">
       <a class="l" data-p="about" href="about.html">About</a>
@@ -79,9 +85,7 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
 
     </a>
 
-    <a class="cta" data-p="contact" href="contact.html">
-      Join the chapter ↗
-    </a>
+    <a class="cta" data-p="contact" href="contact.html">Join the chapter</a>
 
   </nav>
 
@@ -95,12 +99,12 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
         <span class="mono">VISTAS ACM / Projects</span>
 
         <h1>
-          <span class="w" style="--i:0">Made</span>
-          <span class="w" style="--i:1">to matter.</span>
+          <span class="w" style="--i:0">Built</span>
+          <span class="w" style="--i:1">by members.</span>
         </h1>
 
         <p class="lead">
-          A showcase for ideas built by curious people, from first prototypes to collaborative projects and experiments.
+          Prototypes, tools and collaborative work developed by chapter members.
         </p>
 
       </div>
@@ -113,34 +117,33 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
       <div class="wrap">
         <div class="projects-intro rv">
           <div>
-            <span class="mono">MADE BY THE COMMUNITY</span>
-            <h2>Ideas become<br><span>real things.</span></h2>
+            <span class="mono">Project showcase</span>
+            <h2>From idea<br><span>to build.</span></h2>
           </div>
-          <p class="lead">A collection of experiments, useful tools and collaborative work shaped by curious minds at VISTAS ACM.</p>
+          <p class="lead">A selection of experiments, tools and collaborative projects from the chapter.</p>
         </div>
 
         <article class="project-featured rv" id="project-featured">
           <div class="project-featured-visual" id="project-featured-media" aria-hidden="true"></div>
           <div class="project-featured-copy">
-            <span class="mono project-featured-category" id="project-featured-category">THE VISTAS ACM PROJECT SPACE</span>
-            <h2 id="project-featured-title">Ideas deserve to be built.</h2>
-            <p id="project-featured-description">A showcase of experiments, useful tools and collaborative work from our community.</p>
-            <a class="project-featured-link" id="project-featured-link" href="#" hidden>Explore project ↗</a>
+            <span class="mono project-featured-category" id="project-featured-category">Featured project</span>
+            <h2 id="project-featured-title">Projects will be featured here.</h2>
+            <p id="project-featured-description">Published chapter projects appear in this space.</p>
+            <a class="project-featured-link" id="project-featured-link" href="#" hidden>View project</a>
           </div>
-          <span class="project-featured-mark" aria-hidden="true">BUILD<br>WHAT'S<br>NEXT.</span>
         </article>
 
         <div class="projects-list-heading rv">
           <div>
-            <span class="mono">THE WORK</span>
-            <h2>Selected <span>projects.</span></h2>
+            <span class="mono">Portfolio</span>
+            <h2>All <span>projects.</span></h2>
           </div>
-          <span class="mono projects-count" id="projects-count">LOADING PROJECTS</span>
+          <span class="mono projects-count" id="projects-count">Loading projects</span>
         </div>
 
         <div class="project-filters rv" id="project-filters" aria-label="Filter projects"></div>
         <div class="projects-showcase-grid" id="projects-grid" aria-live="polite">
-          <div class="projects-empty"><span class="mono">LOADING THE SHOWCASE</span><h3>Gathering ideas.</h3><p>Published projects will appear here.</p></div>
+          <div class="projects-empty"><span class="mono">Loading</span><h3>Loading projects.</h3><p>Published projects will appear here.</p></div>
         </div>
         <p class="projects-footnote mono" id="projects-footnote"></p>
       </div>
@@ -186,12 +189,10 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
             <circle cx="17.5" cy="6.8" r="1.1" fill="currentColor"/>
           </svg>
 
-          <span>Instagram ↗</span>
+          <span>Instagram</span>
         </a>
 
-        <span>
-          © <span data-year></span> VISTAS ACM · Build / Lead / Create / Connect
-        </span>
+        <span>© <span data-year></span> VISTAS ACM Student Chapter</span>
 
       </div>
 
@@ -204,9 +205,9 @@ setTimeout(function(){d.classList.remove("il-pending","pt-arriving");},9000);
 
   <script src="assets/vendor/gsap.min.js?v=3"></script>
   <script src="assets/vendor/ScrollTrigger.min.js?v=3"></script>
-  <script src="assets/site.js?v=5"></script>
+  <script src="assets/site.js?v=6"></script>
   <script type="module" src="assets/public-projects.js"></script>
 
-  <script src="assets/binary-hover.js?v=3"></script>
+  <script src="assets/binary-hover.js?v=4"></script>
 </body>
 </html>
